@@ -71,7 +71,7 @@
   --radius: 0.625rem;
   --background: oklch(0.1866 0.0333 46.83);
   --foreground: oklch(0.9698 0.0095 93.57);
-  --card: oklch(0.9698 0.0095 93.57 / 4%);
+  --card: oklch(0.9698 0.0095 93.57 / 8%);
   --card-foreground: oklch(0.9698 0.0095 93.57);
   --popover: oklch(0.1866 0.0333 46.83);
   --popover-foreground: oklch(0.9698 0.0095 93.57);
@@ -106,7 +106,7 @@
 .dark {
   --background: oklch(0.1866 0.0333 46.83);
   --foreground: oklch(0.9698 0.0095 93.57);
-  --card: oklch(0.9698 0.0095 93.57 / 4%);
+  --card: oklch(0.9698 0.0095 93.57 / 8%);
   --card-foreground: oklch(0.9698 0.0095 93.57);
   --popover: oklch(0.1866 0.0333 46.83);
   --popover-foreground: oklch(0.9698 0.0095 93.57);
@@ -141,7 +141,7 @@
 :root {
   --background: oklch(0.1866 0.0333 46.83);
   --foreground: oklch(0.9698 0.0095 93.57);
-  --card: oklch(0.9698 0.0095 93.57 / 4%);
+  --card: oklch(0.9698 0.0095 93.57 / 8%);
   --primary: oklch(0.8736 0.1239 122.98);
   --primary-foreground: oklch(0.1866 0.0333 46.83);
   --secondary: oklch(0.9698 0.0095 93.57 / 6%);
@@ -288,7 +288,7 @@ body { top: 0 !important; position: static !important; }
   --welcome-glow: 0 6px 22px oklch(0.8736 0.1239 122.98 / .32);
   --welcome-overlay: linear-gradient(90deg, oklch(.1866 .0333 46.83 / .88) 0%, oklch(.1866 .0333 46.83 / .64) 42%, oklch(.1866 .0333 46.83 / .08) 78%);
 }
-.welcome-page { --background: var(--welcome-ink); --foreground: var(--welcome-white); --primary: var(--welcome-saffron); --primary-foreground: var(--welcome-ink); --card: oklch(0.9698 0.0095 93.57 / 4%); --border: var(--welcome-line); --input: var(--welcome-line); --muted-foreground: var(--welcome-muted); --secondary: var(--welcome-soft); --accent: var(--welcome-saffron); background: var(--background); color: var(--foreground); letter-spacing: 0; }
+.welcome-page { --background: var(--welcome-ink); --foreground: var(--welcome-white); --primary: var(--welcome-saffron); --primary-foreground: var(--welcome-ink); --card: oklch(0.9698 0.0095 93.57 / 8%); --border: var(--welcome-line); --input: var(--welcome-line); --muted-foreground: var(--welcome-muted); --secondary: var(--welcome-soft); --accent: var(--welcome-saffron); background: var(--background); color: var(--foreground); letter-spacing: 0; }
 .welcome-page * { letter-spacing: 0; }
 .welcome-page header { border-bottom: 1px solid var(--welcome-line); }
 .welcome-page .site-header-inner { max-width: 1200px; }
@@ -328,7 +328,7 @@ body { top: 0 !important; position: static !important; }
 .welcome-feature:hover { transform: translateY(-5px); box-shadow: var(--welcome-shadow); }
 .feature-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 8px; background: var(--welcome-soft); color: var(--welcome-teal); }
 .feature-icon-1 { background: var(--welcome-saffron); color: var(--welcome-ink); }
-.feature-index { position: absolute; right: 24px; top: 28px; color: var(--welcome-line); font-family: var(--font-display); font-size: 30px; }
+.feature-index { position: absolute; right: 24px; top: 28px; color: oklch(0.9698 0.0095 93.57 / 0.28); font-family: var(--font-display); font-size: 30px; }
 .welcome-circuits { background: var(--welcome-soft); }
 .circuit-card { border: 1px solid var(--welcome-line); border-radius: 8px; overflow: hidden; background: var(--welcome-white); }
 .circuit-image { position: relative; aspect-ratio: 1.6; overflow: hidden; }
