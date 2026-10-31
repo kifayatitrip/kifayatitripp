@@ -2,6 +2,9 @@
 - [x] Cleared copied Drizzle migrations and rescaffolded an empty migration set for this project's database.
 - [ ] Seed the note owner allowlist (currently empty, so the /notes inbox locks every owner out).
 
+# Color palette
+- [ ] Re-map theme variables site-wide to #1F0E06 / #C6E385 / #F7F5EE with no layout, structure, or copy changes.
+
 # Welcome page
 - [ ] Redesign the welcome page with Indian travel imagery, feature highlights and popular circuits.
 - [ ] Connect quick destination and days inputs to the planner and verify on mobile and desktop.
