@@ -17,3 +17,4 @@
 - Localize presentation through the root LanguageProvider and shared dictionary; never load DOM-rewriting translation scripts because they conflict with React updates.
 - Keep welcome-page copy in the local language dictionary and pass quick-planning inputs through validated planner search parameters so navigation preserves the visitor's choices without login.
 - Keep pass prices and result capabilities in the shared trip-pass module; paid expanded views are mock previews confirmed through checkout, not proof of payment.
+- Planner unlock plans, UPI details and UTR rules live in src/lib/trip-unlock.ts; UTR check is format-only, so unlocks are self-declared, not verified payments.

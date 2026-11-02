@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { ArrowRight, Copy, Pencil, Share2, Check } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, Copy, Pencil, Share2, Check, Lock } from "lucide-react";
+import { UnlockCheckout } from "@/components/UnlockCheckout";
+import { PDF_UPGRADE_PRICE, readUnlock, saveUnlock, UNLOCK_PRICES, type UnlockPlan } from "@/lib/trip-unlock";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Disclaimer } from "@/components/Disclaimer";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -166,46 +168,141 @@ function Result({ input, plan, copied, onCopy, onShare, onEdit }: { input: TripI
         </div>
       </div>
 
-      <div>
-        <h2 className="section-title">Expense breakdown</h2>
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-          {plan.expenses.map((e) => (
-            <div key={e.key} className="ticket p-4">
-              <p className="text-xs text-muted-foreground">{e.label}</p>
-              <p className="mt-1 font-display text-2xl">{inr(e.amount)}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Unlockable input={input} plan={plan} />
 
-      <div>
-        <h2 className="section-title">Day-wise itinerary</h2>
-        <ol className="grid gap-4">
-          {plan.dayList.map((d) => (
-            <li key={d.day} className="ticket p-5 flex gap-4">
-              <div className="day-badge">{d.day}</div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold text-lg">{d.title}</h3>
-                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-mono">~{inr(d.spend)}/day</span>
-                </div>
-                <ul className="mt-3 grid gap-1 text-sm">
-                  <li><strong>🌅 Morning:</strong> {d.morning}</li>
-                  <li><strong>☀️ Afternoon:</strong> {d.afternoon}</li>
-                  <li><strong>🌙 Evening:</strong> {d.evening}</li>
-                </ul>
-                <span className="mt-3 inline-block rounded-full border border-primary/40 px-3 py-1 text-xs text-primary">💡 {d.tip}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
 
       <div className="sticky bottom-4 z-10 ticket p-3 flex flex-wrap gap-2 bg-background/95 backdrop-blur">
         <Button onClick={onCopy}>{copied ? <Check /> : <Copy />}{copied ? "Copied!" : "Copy Summary for WhatsApp"}</Button>
         <Button variant="outline" onClick={onShare}><Share2 />Share / Download Plan</Button>
         <Button variant="ghost" onClick={onEdit}><Pencil />Edit Inputs</Button>
       </div>
+    </div>
+  );
+}
+
+type Day = MockPlan["dayList"][number];
+const FOOD = ["Famous local thali joint near the main market", "Street-food lane for chaat & sweets", "Family-run dhaba loved by locals", "Rooftop café for sunset snacks"];
+const mapLink = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+
+function DayCard({ d, where }: { d: Day; where: string }) {
+  return (
+    <li className="ticket p-5 flex gap-4">
+      <div className="day-badge">{d.day}</div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-semibold text-lg">{d.title}</h3>
+          <span className="rounded-full bg-secondary px-3 py-1 text-xs font-mono">~{inr(d.spend)}/day</span>
+        </div>
+        <ul className="mt-3 grid gap-1 text-sm">
+          <li><strong>🌅 Morning:</strong> {d.morning}</li>
+          <li><strong>☀️ Afternoon:</strong> {d.afternoon}</li>
+          <li><strong>🌙 Evening:</strong> {d.evening}</li>
+        </ul>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <span className="inline-block rounded-full border border-primary/40 px-3 py-1 text-xs text-primary">💡 {d.tip}</span>
+          <a className="unlock-link text-xs underline" href={mapLink(where)} target="_blank" rel="noopener noreferrer">📍 Open in Maps</a>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function printPdf(input: TripInput, plan: MockPlan) {
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const where = plan.route[plan.route.length - 1] ?? input.destination;
+  const html = `<!doctype html><html><head><title>Kifayati Trip – ${esc(plan.route.join(" → "))}</title><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#111}h1{margin:0 0 4px}table{width:100%;border-collapse:collapse;margin:12px 0}td{border-bottom:1px solid #ddd;padding:6px}td:last-child{text-align:right}.day{border:1px solid #ddd;border-radius:8px;padding:10px 14px;margin:10px 0}a{color:#0a6}</style></head><body>
+<h1>${esc(plan.route.join(" → "))}</h1><p>${input.days} days · ${input.travellers} travellers · ${esc(input.style)}</p>
+<h2>Travel costs</h2><table>${plan.expenses.map((e) => `<tr><td>${esc(e.label)}</td><td>${inr(e.amount)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td><b>${inr(plan.total)}</b></td></tr></table>
+<h2>Itinerary</h2>${plan.dayList.map((d) => `<div class="day"><b>Day ${d.day}: ${esc(d.title)}</b><br>Morning: ${esc(d.morning)}<br>Afternoon: ${esc(d.afternoon)}<br>Evening: ${esc(d.evening)}<br>~${inr(d.spend)}/day · <a href="${mapLink(where)}">Map</a></div>`).join("")}
+<h2>Local food spots</h2><ul>${FOOD.map((f) => `<li>${esc(f)} – <a href="${mapLink(`${f} ${where}`)}">Map</a></li>`).join("")}</ul>
+<script>window.onload=()=>window.print()</script></body></html>`;
+  const w = window.open("", "_blank");
+  if (!w) return;
+  w.document.write(html);
+  w.document.close();
+}
+
+function Unlockable({ input, plan }: { input: TripInput; plan: MockPlan }) {
+  const where = input.destination;
+  const [unlocked, setUnlocked] = useState<UnlockPlan | null>(null);
+  const [checkout, setCheckout] = useState<{ plan: UnlockPlan; amount: number; label: string } | null>(null);
+  const [banner, setBanner] = useState(false);
+  useEffect(() => { setUnlocked(readUnlock(where)); }, [where]);
+
+  const open = (p: UnlockPlan) => setCheckout({ plan: p, amount: UNLOCK_PRICES[p], label: p === "web" ? "Web View Only — Single Trip Instant View" : "Full Web View + Downloadable PDF" });
+  function verified() {
+    if (!checkout) return;
+    saveUnlock(where, checkout.plan);
+    setUnlocked(checkout.plan);
+    setCheckout(null);
+    setBanner(true);
+    setTimeout(() => setBanner(false), 5000);
+  }
+  const [first, ...rest] = plan.dayList;
+
+  return (
+    <div className="unlock-zone grid gap-8">
+      {banner && <div role="status" className="unlock-success p-4 text-center font-semibold">Payment Verified Successfully! 🎉</div>}
+      <div>
+        <h2 className="section-title">Day-wise itinerary</h2>
+        <ol className="grid gap-4">{first && <DayCard d={first} where={where} />}</ol>
+      </div>
+
+      {!unlocked && (
+        <div className="unlock-bar p-5 md:p-6">
+          <h2 className="font-display text-2xl md:text-3xl">🔓 Unlock Complete Itinerary & Budget Breakdown</h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <button type="button" onClick={() => open("web")} className="unlock-plan p-4 text-left">
+              <p className="font-semibold">Web View Only</p>
+              <p className="unlock-amount font-display text-3xl">₹49</p>
+              <p className="unlock-muted text-sm">Single Trip Instant View</p>
+            </button>
+            <button type="button" onClick={() => open("pdf")} className="unlock-plan unlock-plan-hot relative p-4 text-left">
+              <span className="unlock-badge absolute -top-3 right-3 px-2 py-0.5 text-xs font-bold">Most Popular</span>
+              <p className="font-semibold">Full Web View + Downloadable PDF</p>
+              <p className="unlock-amount font-display text-3xl">₹99</p>
+              <p className="unlock-muted text-sm">Single Trip + Offline PDF Guide</p>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className={unlocked ? "grid gap-8" : "unlock-blur grid gap-8"} aria-hidden={!unlocked} inert={!unlocked || undefined}>
+        {rest.length > 0 && <ol className="grid gap-4">{rest.map((d) => <DayCard key={d.day} d={d} where={where} />)}</ol>}
+        <div>
+          <h2 className="section-title">Local food spots</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {FOOD.map((f) => (
+              <li key={f} className="ticket p-4 text-sm flex justify-between gap-3">
+                <span>🍛 {f}</span>
+                <a className="unlock-link shrink-0 underline" href={mapLink(`${f} ${where}`)} target="_blank" rel="noopener noreferrer">Map</a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="section-title">Expense breakdown</h2>
+          <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+            {plan.expenses.map((e) => (
+              <div key={e.key} className="ticket p-4">
+                <p className="text-xs text-muted-foreground">{e.label}</p>
+                <p className="mt-1 font-display text-2xl">{inr(e.amount)}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {unlocked === "pdf" && (
+        <Button className="unlock-cta h-14 text-lg" onClick={() => printPdf(input, plan)}>📥 Download Itinerary PDF</Button>
+      )}
+      {unlocked === "web" && (
+        <Button variant="outline" className="unlock-ghost h-14 text-base whitespace-normal" onClick={() => setCheckout({ plan: "pdf", amount: PDF_UPGRADE_PRICE, label: "Upgrade to Downloadable PDF" })}>
+          <Lock />PDF locked — Upgrade to PDF for ₹{PDF_UPGRADE_PRICE}
+        </Button>
+      )}
+
+      <UnlockCheckout open={!!checkout} amount={checkout?.amount ?? 0} label={checkout?.label ?? ""} onClose={() => setCheckout(null)} onVerified={verified} />
     </div>
   );
 }
