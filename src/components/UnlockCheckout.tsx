@@ -34,7 +34,7 @@ export function UnlockCheckout({ open, amount, label, onClose, onVerified }: { o
           <DialogDescription className="unlock-muted">{label}</DialogDescription>
         </DialogHeader>
         <p className="unlock-amount text-center font-display text-5xl">₹{amount}</p>
-        <div className="mx-auto rounded-2xl bg-[var(--unlock-qr-bg)] p-4">
+        <div className="unlock-qr mx-auto p-4">
           <QRCodeSVG value={upiLink(amount)} size={196} aria-label={`UPI QR code for ₹${amount}`} />
         </div>
         <div className="unlock-panel grid gap-1 p-3 text-sm">
