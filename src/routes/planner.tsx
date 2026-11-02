@@ -166,40 +166,8 @@ function Result({ input, plan, copied, onCopy, onShare, onEdit }: { input: TripI
         </div>
       </div>
 
-      <div>
-        <h2 className="section-title">Expense breakdown</h2>
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-          {plan.expenses.map((e) => (
-            <div key={e.key} className="ticket p-4">
-              <p className="text-xs text-muted-foreground">{e.label}</p>
-              <p className="mt-1 font-display text-2xl">{inr(e.amount)}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <Unlockable input={input} plan={plan} />
 
-      <div>
-        <h2 className="section-title">Day-wise itinerary</h2>
-        <ol className="grid gap-4">
-          {plan.dayList.map((d) => (
-            <li key={d.day} className="ticket p-5 flex gap-4">
-              <div className="day-badge">{d.day}</div>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-semibold text-lg">{d.title}</h3>
-                  <span className="rounded-full bg-secondary px-3 py-1 text-xs font-mono">~{inr(d.spend)}/day</span>
-                </div>
-                <ul className="mt-3 grid gap-1 text-sm">
-                  <li><strong>🌅 Morning:</strong> {d.morning}</li>
-                  <li><strong>☀️ Afternoon:</strong> {d.afternoon}</li>
-                  <li><strong>🌙 Evening:</strong> {d.evening}</li>
-                </ul>
-                <span className="mt-3 inline-block rounded-full border border-primary/40 px-3 py-1 text-xs text-primary">💡 {d.tip}</span>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </div>
 
       <div className="sticky bottom-4 z-10 ticket p-3 flex flex-wrap gap-2 bg-background/95 backdrop-blur">
         <Button onClick={onCopy}>{copied ? <Check /> : <Copy />}{copied ? "Copied!" : "Copy Summary for WhatsApp"}</Button>
