@@ -28,7 +28,7 @@ export function UnlockCheckout({ open, amount, label, onClose, onVerified }: { o
 
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o && !verifying) onClose(); }}>
-      <DialogContent className="unlock-zone unlock-modal max-h-[92vh] overflow-y-auto max-w-md">
+      <DialogContent className="unlock-zone unlock-modal max-h-[92vh] w-[calc(100vw-1.5rem)] max-w-md overflow-y-auto overflow-x-hidden rounded-2xl p-5 [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle className="font-display text-2xl">Complete UPI Payment to Unlock</DialogTitle>
           <DialogDescription className="unlock-muted">{label}</DialogDescription>
@@ -40,7 +40,7 @@ export function UnlockCheckout({ open, amount, label, onClose, onVerified }: { o
         <div className="unlock-panel grid gap-1 p-3 text-sm">
           <p><span className="unlock-muted">Beneficiary:</span> <strong>{UPI_NAME}</strong></p>
           <div className="flex items-center justify-between gap-2">
-            <code className="truncate">{UPI_ID}</code>
+            <code className="min-w-0 truncate text-xs sm:text-sm">{UPI_ID}</code>
             <Button type="button" size="sm" variant="outline" className="unlock-ghost shrink-0" onClick={copyId}>
               {copied ? <Check /> : <Copy />}{copied ? "Copied" : "Copy UPI ID"}
             </Button>
