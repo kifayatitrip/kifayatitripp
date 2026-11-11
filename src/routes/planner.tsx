@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowRight, Copy, Pencil, Share2, Check, Lock } from "lucide-react";
+import { toast } from "sonner";
 import { UnlockCheckout } from "@/components/UnlockCheckout";
 import { PDF_UPGRADE_PRICE, readUnlock, saveUnlock, UNLOCK_PRICES, type UnlockPlan } from "@/lib/trip-unlock";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -225,24 +226,21 @@ function printPdf(input: TripInput, plan: MockPlan) {
 function Unlockable({ input, plan }: { input: TripInput; plan: MockPlan }) {
   const where = input.destination;
   const [unlocked, setUnlocked] = useState<UnlockPlan | null>(null);
-  const [checkout, setCheckout] = useState<{ plan: UnlockPlan; amount: number; label: string } | null>(null);
-  const [banner, setBanner] = useState(false);
+  const [checkout, setCheckout] = useState<{ plan: UnlockPlan; amount: number } | null>(null);
   useEffect(() => { setUnlocked(readUnlock(where)); }, [where]);
 
-  const open = (p: UnlockPlan) => setCheckout({ plan: p, amount: UNLOCK_PRICES[p], label: p === "web" ? "Web View Only — Single Trip Instant View" : "Full Web View + Downloadable PDF" });
+  const open = (p: UnlockPlan) => setCheckout({ plan: p, amount: UNLOCK_PRICES[p] });
   function verified() {
     if (!checkout) return;
     saveUnlock(where, checkout.plan);
     setUnlocked(checkout.plan);
     setCheckout(null);
-    setBanner(true);
-    setTimeout(() => setBanner(false), 5000);
+    toast.success("Plan unlocked successfully!");
   }
   const [first, ...rest] = plan.dayList;
 
   return (
     <div className="unlock-zone grid gap-8">
-      {banner && <div role="status" className="unlock-success p-4 text-center font-semibold">Payment Verified Successfully! 🎉</div>}
       <div>
         <h2 className="section-title">Day-wise itinerary</h2>
         <ol className="grid gap-4">{first && <DayCard d={first} where={where} />}</ol>
@@ -252,12 +250,12 @@ function Unlockable({ input, plan }: { input: TripInput; plan: MockPlan }) {
         <div className="unlock-bar p-5 md:p-6">
           <h2 className="font-display text-2xl md:text-3xl">🔓 Unlock Complete Itinerary & Budget Breakdown</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <button type="button" onClick={() => open("web")} className="unlock-plan p-4 text-left">
-              <p className="font-semibold">Web View Only</p>
+            <button type="button" onClick={() => open("starter")} className="unlock-plan p-4 text-left">
+              <p className="font-semibold">Starter — Full Web View</p>
               <p className="unlock-amount font-display text-3xl">₹49</p>
               <p className="unlock-muted text-sm">Single Trip Instant View</p>
             </button>
-            <button type="button" onClick={() => open("pdf")} className="unlock-plan unlock-plan-hot relative p-4 text-left">
+            <button type="button" onClick={() => open("vip")} className="unlock-plan unlock-plan-hot relative p-4 text-left">
               <span className="unlock-badge absolute -top-3 right-3 px-2 py-0.5 text-xs font-bold">Most Popular</span>
               <p className="font-semibold">Full Web View + Downloadable PDF</p>
               <p className="unlock-amount font-display text-3xl">₹99</p>
@@ -293,16 +291,16 @@ function Unlockable({ input, plan }: { input: TripInput; plan: MockPlan }) {
         </div>
       </div>
 
-      {unlocked === "pdf" && (
+      {unlocked === "vip" && (
         <Button className="unlock-cta h-14 text-lg" onClick={() => printPdf(input, plan)}>📥 Download Itinerary PDF</Button>
       )}
-      {unlocked === "web" && (
-        <Button variant="outline" className="unlock-ghost h-14 text-base whitespace-normal" onClick={() => setCheckout({ plan: "pdf", amount: PDF_UPGRADE_PRICE, label: "Upgrade to Downloadable PDF" })}>
+      {unlocked === "starter" && (
+        <Button variant="outline" className="unlock-ghost h-14 text-base whitespace-normal" onClick={() => setCheckout({ plan: "vip", amount: PDF_UPGRADE_PRICE })}>
           <Lock />PDF locked — Upgrade to PDF for ₹{PDF_UPGRADE_PRICE}
         </Button>
       )}
 
-      <UnlockCheckout open={!!checkout} amount={checkout?.amount ?? 0} label={checkout?.label ?? ""} onClose={() => setCheckout(null)} onVerified={verified} />
+      <UnlockCheckout open={!!checkout} plan={checkout?.plan ?? null} amount={checkout?.amount ?? 0} onClose={() => setCheckout(null)} onVerified={verified} />
     </div>
   );
 }
