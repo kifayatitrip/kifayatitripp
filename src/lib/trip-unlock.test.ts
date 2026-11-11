@@ -26,7 +26,7 @@ describe("trip unlock rules", () => {
   it("builds a QR image URL wrapping the UPI intent", () => {
     const url = qrImageUrl(49, "starter");
     expect(url.startsWith("https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=")).toBe(true);
-    expect(decodeURIComponent(url.split("data=")[1])).toBe(upiLink(49, "starter"));
+    expect(decodeURIComponent(url.split("data=")[1]!)).toBe(upiLink(49, "starter"));
   });
   it("persists unlock tier per destination", () => {
     saveUnlock("Manali", "starter");
